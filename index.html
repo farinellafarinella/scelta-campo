@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scelta Giocatore</title>
+  <style>
+    @font-face {
+      font-family: "Dead Stock Demo 2";
+      src: url("Dead Stock - Demo 2.ttf") format("truetype");
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg1: #000000;
+      --bg2: #0b0b0b;
+      --accent: #ff2b2b;
+      --accent-2: #ff6b6b;
+      --text: #ffffff;
+      --muted: #cfcfcf;
+      --card: rgba(255, 255, 255, 0.08);
+      --glow: rgba(255, 43, 43, 0.9);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Dead Stock Demo 2", "Georgia", "Times New Roman", serif;
+      color: var(--text);
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .stage {
+      width: min(900px, 100%);
+      background: #0b0b0b;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 36px);
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .arena {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .arrow {
+      height: 140px;
+      border-radius: 18px;
+      background: #0d0d0d;
+      border: 2px solid #ffffff;
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arrow::after {
+      content: "";
+      position: absolute;
+      inset: -40% -20%;
+      background: radial-gradient(circle, rgba(255, 107, 107, 0.15), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .arrow svg {
+      width: 80px;
+      height: 80px;
+      fill: #ffffff;
+      transition: fill 0.2s ease;
+    }
+
+    .arrow.active {
+      background: #ffd400;
+      box-shadow: 0 0 18px rgba(255, 212, 0, 0.8), inset 0 0 8px rgba(255, 212, 0, 0.6);
+      transform: scale(1.05);
+    }
+
+    .arrow.active::after { opacity: 1; }
+
+    .arrow.active svg { fill: var(--accent); }
+
+
+    .controls {
+      margin-top: 28px;
+      display: grid;
+      place-items: center;
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 18px 32px;
+      font-size: 20px;
+      font-family: "Dead Stock Demo 2", "Courier New", monospace;
+      letter-spacing: 1px;
+      color: #000000;
+      background: #ffd400;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      min-width: min(320px, 80vw);
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    button:active { transform: translateY(1px) scale(0.98); }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result {
+      font-size: 16px;
+      color: var(--muted);
+      min-height: 22px;
+      text-align: center;
+    }
+
+    .flash {
+      animation: flash 0.2s ease-in-out;
+    }
+
+    @keyframes flash {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; }
+      100% { opacity: 0.6; }
+    }
+
+    @media (max-width: 700px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        height: 110px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="title">
+      <h1>Scelta Giocatore</h1>
+      <div class="subtitle">Apri questa pagina sul telefono e premi Avvia</div>
+    </div>
+
+    <div class="arena">
+      <div class="arrow" id="leftArrow" aria-label="Giocatore sinistro">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14.5 5.5 8 12l6.5 6.5 1.5-1.5L11 12l5-5z" />
+        </svg>
+      </div>
+
+      <div class="arrow" id="rightArrow" aria-label="Giocatore destro">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9.5 5.5 16 12l-6.5 6.5-1.5-1.5 5-5-5-5z" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="startBtn">AVVIA</button>
+      <div class="result" id="result">Premi per scegliere casualmente.</div>
+    </div>
+  </div>
+
+  <script>
+    const leftArrow = document.getElementById("leftArrow");
+    const rightArrow = document.getElementById("rightArrow");
+    const startBtn = document.getElementById("startBtn");
+    const result = document.getElementById("result");
+
+    let spinning = false;
+
+    function activate(arrow) {
+      leftArrow.classList.remove("active");
+      rightArrow.classList.remove("active");
+      arrow.classList.add("active");
+    }
+
+    function pickWinner() {
+      if (spinning) return;
+      spinning = true;
+      startBtn.disabled = true;
+      result.textContent = "Selezione in corso...";
+
+      const spinDuration = 2200 + Math.random() * 1000;
+      const interval = 90;
+      let elapsed = 0;
+
+      const timer = setInterval(() => {
+        elapsed += interval;
+        const chooseLeft = Math.random() < 0.5;
+        activate(chooseLeft ? leftArrow : rightArrow);
+
+        if (elapsed >= spinDuration) {
+          clearInterval(timer);
+          const finalLeft = Math.random() < 0.5;
+          activate(finalLeft ? leftArrow : rightArrow);
+          result.textContent = finalLeft ? "Giocatore sinistro scelto" : "Giocatore destro scelto";
+          result.classList.add("flash");
+          setTimeout(() => result.classList.remove("flash"), 500);
+          startBtn.disabled = false;
+          spinning = false;
+        }
+      }, interval);
+    }
+
+    startBtn.addEventListener("click", pickWinner);
+  </script>
+</body>
+</html>
